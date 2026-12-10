@@ -15,7 +15,7 @@
 - Eclipse SWT **3.124.+ → 3.130.0** (current release).
 
 ## Gradle 9 API fixes in build.gradle
-- `application.applicationDefaultJvmArgs` is now a `ListProperty<String>` under Gradle 9, so the jpackage configuration uses `.get()` instead of the removed `asList()` call.
+- The jpackage configuration keeps `application.applicationDefaultJvmArgs.asList()`: under Gradle 9.9.4 the property is still a plain `List<String>` (an initial attempt to use `.get()` for a `ListProperty` failed at configuration time in CI and was reverted).
 - No `rom()`/`from()` typo exists in the committed `build.gradle` (lines 90–110 use `from(defaultManifest)` correctly). If your local copy shows `rom(`, it is an uncommitted local edit; the file here is correct.
 
 ## Restored all-platform distribution builds (`allJars`)

@@ -167,7 +167,7 @@ tasks.jpackage {
     vendor = "American Printing House for the Blind"
     mainJar = tasks.jar.archiveFileName.get()
     mainClass = application.mainClass.get()
-    javaOptions = application.applicationDefaultJvmArgs.get()
+    javaOptions = application.applicationDefaultJvmArgs.asList()
     addModules = ["java.desktop"]
     windows {
         winDirChooser = true
