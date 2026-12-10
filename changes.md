@@ -33,7 +33,8 @@ The build previously only produced a single local-platform jar plus a jpackage i
 - jpackage installer builds (`jpackage` task) are unchanged in behavior and cannot cross-compile; the CI workflow keeps building per-OS installers (Linux, Windows, macOS — `macos-latest` is Apple Silicon, producing the aarch64 image) and the Linux job now also runs `allJars` and uploads `build/libs` as a `BrailleZephyr-jars` artifact so all platform jars are produced on every CI run.
 
 ## CI workflow (.github/workflows/gradle.yml)
-- `actions/checkout` v4 → v5, `actions/setup-java` v3 → v6 (JDK 21 → 25), `gradle/gradle-build-action` v2.6.0 → `gradle/actions/setup-gradle` v6, `actions/upload-artifact` v3 → v4-era replacement v7 (v3 is long disabled on GitHub).
+- `actions/checkout` v4 → v5, `actions/setup-java` v3 → v6 (JDK 21 → 25), `gradle/gradle-build-action` v2.6.0 → `gradle/actions/setup-gradle` v6, `actions/upload-artifact` v3 → v7 (v3 is long disabled on GitHub).
+- `setup-gradle` v6 removed the `arguments` parameter, so Gradle is now invoked directly with explicit `./gradlew jpackage allJars` (Linux), `./gradlew.bat jpackage` (Windows), and `./gradlew jpackage` (macOS) run steps after the setup step.
 - Linux job builds and uploads all platform jars in addition to the installer.
 - macOS job renamed to "Build MacOSX" since `macos-latest` runners are ARM64.
 
@@ -41,4 +42,4 @@ The build previously only produced a single local-platform jar plus a jpackage i
 - `README.md` Building section updated: current platform jar tasks, `allJars`, the `jpackage` task with its per-OS limitation, and a note about dropped 32-bit targets.
 
 ## Verification
-- No JDK/network is available in the editing environment, so the build could not be executed locally; the CI workflow on this branch (JDK 25 + Gradle 9.9.4) is the verification path. Check the workflow run for the `jpackage allJars` step.
+- First CI run failed because `gradle/actions/setup-gradle@v6` no longer supports the `arguments` parameter; the workflow was fixed to call `./gradlew` directly. Subsequent runs on this branch exercise the full build (JDK 25 + Gradle 9.9.4).

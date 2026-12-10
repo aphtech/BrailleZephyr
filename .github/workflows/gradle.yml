@@ -30,10 +30,10 @@ jobs:
         java-version: '25'
         distribution: 'temurin'
         architecture: x64
-    - name: Build with Gradle
+    - name: Setup Gradle
       uses: gradle/actions/setup-gradle@v6
-      with:
-        arguments: jpackage allJars
+    - name: Build with Gradle
+      run: ./gradlew jpackage allJars
     - name: Upload binary artifacts
       uses: actions/upload-artifact@v7
       with:
@@ -58,10 +58,10 @@ jobs:
           java-version: '25'
           distribution: 'temurin'
           architecture: x64
-      - name: Build with Gradle
+      - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v6
-        with:
-          arguments: jpackage
+      - name: Build with Gradle
+        run: ./gradlew.bat jpackage
       - name: Upload binary artifacts
         uses: actions/upload-artifact@v7
         with:
@@ -81,10 +81,10 @@ jobs:
           java-version: '25'
           distribution: 'temurin'
           architecture: x64
-      - name: Build with Gradle
+      - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v6
-        with:
-          arguments: jpackage
+      - name: Build with Gradle
+        run: ./gradlew jpackage
       - name: Upload binary artifacts
         uses: actions/upload-artifact@v7
         with:
