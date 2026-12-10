@@ -23,22 +23,27 @@ jobs:
     name: Build Linux X86_64
 
     steps:
-    - uses: actions/checkout@v4
-    - name: Set up JDK 21
-      uses: actions/setup-java@v3
+    - uses: actions/checkout@v5
+    - name: Set up JDK 25
+      uses: actions/setup-java@v6
       with:
-        java-version: '21'
+        java-version: '25'
         distribution: 'temurin'
         architecture: x64
     - name: Build with Gradle
-      uses: gradle/gradle-build-action@bd5760595778326ba7f1441bcf7e88b49de61a25 # v2.6.0
+      uses: gradle/actions/setup-gradle@v6
       with:
-        arguments: jpackage
+        arguments: jpackage allJars
     - name: Upload binary artifacts
-      uses: actions/upload-artifact@v3
+      uses: actions/upload-artifact@v7
       with:
         name: BrailleZephyr-linux
         path: build/dist/*
+    - name: Upload platform jars
+      uses: actions/upload-artifact@v7
+      with:
+        name: BrailleZephyr-jars
+        path: build/libs/*
 
   buildWinX64:
 
@@ -46,42 +51,42 @@ jobs:
     name: Build Windows X86_64
 
     steps:
-      - uses: actions/checkout@v4
-      - name: Set up JDK 21
-        uses: actions/setup-java@v3
+      - uses: actions/checkout@v5
+      - name: Set up JDK 25
+        uses: actions/setup-java@v6
         with:
-          java-version: '21'
+          java-version: '25'
           distribution: 'temurin'
           architecture: x64
       - name: Build with Gradle
-        uses: gradle/gradle-build-action@bd5760595778326ba7f1441bcf7e88b49de61a25 # v2.6.0
+        uses: gradle/actions/setup-gradle@v6
         with:
           arguments: jpackage
       - name: Upload binary artifacts
-        uses: actions/upload-artifact@v3
+        uses: actions/upload-artifact@v7
         with:
           name: BrailleZephyr-windows
           path: build/dist/*
 
-  buildMacOsxX64:
+  buildMacOsx:
 
     runs-on: macos-latest
-    name: Build MacOSX X86_64
+    name: Build MacOSX
 
     steps:
-      - uses: actions/checkout@v4
-      - name: Set up JDK 21
-        uses: actions/setup-java@v3
+      - uses: actions/checkout@v5
+      - name: Set up JDK 25
+        uses: actions/setup-java@v6
         with:
-          java-version: '21'
+          java-version: '25'
           distribution: 'temurin'
           architecture: x64
       - name: Build with Gradle
-        uses: gradle/gradle-build-action@bd5760595778326ba7f1441bcf7e88b49de61a25 # v2.6.0
+        uses: gradle/actions/setup-gradle@v6
         with:
           arguments: jpackage
       - name: Upload binary artifacts
-        uses: actions/upload-artifact@v3
+        uses: actions/upload-artifact@v7
         with:
           name: BrailleZephyr-macosx
           path: build/dist/*

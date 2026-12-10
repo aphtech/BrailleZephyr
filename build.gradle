@@ -18,7 +18,7 @@ buildscript {
         mavenCentral()
     }
     dependencies {
-        classpath("net.java.dev.jna:jna:5.14.0")
+        classpath("net.java.dev.jna:jna:5.17.0")
     }
 }
 
@@ -29,11 +29,11 @@ plugins {
     id "java"
     id "application"
     id "maven-publish"
-    id "org.panteleyev.jpackageplugin" version "1.6.0"
+    id "org.panteleyev.jpackageplugin" version "2.1.1"
 }
 
 compileJava {
-    options.release = 17
+    options.release = 25
 }
 
 group = "org.aph.braillezephyr"
@@ -74,7 +74,7 @@ if (JnaPlatform.isIntel()) {
     throw new RuntimeException("Unsupported architecture")
 }
 
-String swtVersion = "3.124.+"
+String swtVersion = "3.130.0"
 String swtPlatform = "${swtOS}.${swtArch}"
 if (JnaPlatform.isMac()) {
     application.applicationDefaultJvmArgs.add("-XstartOnFirstThread")
@@ -88,8 +88,23 @@ configurations.configureEach {
     }
 }
 
+configurations {
+    swtLinuxX86_64
+    swtLinuxAarch64
+    swtWinX86_64
+    swtWinAarch64
+    swtMacX86_64
+    swtMacAarch64
+}
+
 dependencies {
     implementation("org.eclipse.platform:org.eclipse.swt:${swtVersion}")
+    swtLinuxX86_64("org.eclipse.platform:org.eclipse.swt.gtk.linux.x86_64:${swtVersion}")
+    swtLinuxAarch64("org.eclipse.platform:org.eclipse.swt.gtk.linux.aarch64:${swtVersion}")
+    swtWinX86_64("org.eclipse.platform:org.eclipse.swt.win32.win32.x86_64:${swtVersion}")
+    swtWinAarch64("org.eclipse.platform:org.eclipse.swt.win32.win32.aarch64:${swtVersion}")
+    swtMacX86_64("org.eclipse.platform:org.eclipse.swt.cocoa.macosx.x86_64:${swtVersion}")
+    swtMacAarch64("org.eclipse.platform:org.eclipse.swt.cocoa.macosx.aarch64:${swtVersion}")
 }
 
 ext.defaultManifest = java.manifest {
@@ -103,6 +118,33 @@ tasks.jar {
     }
 
     archiveBaseName = "BrailleZephyr"
+}
+
+[[task: "linux64Jar", classifier: "linux-x86_64", config: configurations.swtLinuxX86_64],
+ [task: "linuxArm64Jar", classifier: "linux-aarch64", config: configurations.swtLinuxAarch64],
+ [task: "win64Jar", classifier: "win-x86_64", config: configurations.swtWinX86_64],
+ [task: "winArm64Jar", classifier: "win-aarch64", config: configurations.swtWinAarch64],
+ [task: "macxJar", classifier: "macosx-x86_64", config: configurations.swtMacX86_64],
+ [task: "macArmJar", classifier: "macosx-aarch64", config: configurations.swtMacAarch64]].each { platform ->
+    tasks.register(platform.task, Jar) {
+        group = "build"
+        description = "Builds a self-contained jar for ${platform.classifier}."
+        archiveBaseName = "BrailleZephyr"
+        archiveClassifier = platform.classifier
+        manifest = project.java.manifest {
+            from(defaultManifest)
+        }
+        from(sourceSets.main.output)
+        dependsOn(platform.config)
+        from({ platform.config.collect { zipTree(it) } })
+        duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    }
+}
+
+tasks.register("allJars") {
+    group = "build"
+    description = "Builds self-contained jars for all supported platforms."
+    dependsOn(tasks.withType(Jar))
 }
 
 tasks.register("copyDependencies", Copy) {
@@ -125,7 +167,7 @@ tasks.jpackage {
     vendor = "American Printing House for the Blind"
     mainJar = tasks.jar.archiveFileName.get()
     mainClass = application.mainClass.get()
-    javaOptions = application.applicationDefaultJvmArgs.asList()
+    javaOptions = application.applicationDefaultJvmArgs.get()
     addModules = ["java.desktop"]
     windows {
         winDirChooser = true
@@ -147,7 +189,7 @@ run {
 }
 
 tasks.wrapper {
-    gradleVersion = "8.5"
+    gradleVersion = "9.9.4"
 }
 
 repositories {

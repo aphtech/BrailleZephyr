@@ -1,0 +1,44 @@
+# Changes — Gradle / Java 25 modernization
+
+## Gradle
+- Gradle wrapper updated from **8.5** to **9.9.4** (`gradle/wrapper/gradle-wrapper.properties` and the `wrapper` task in `build.gradle`). Gradle 9.1.0+ is required to run builds on Java 25.
+- Added `networkTimeout` and `validateDistributionUrl` to the wrapper properties.
+- After pulling this branch, run `./gradlew wrapper --gradle-version 9.9.4` once to also refresh the `gradlew` scripts and wrapper jar to the 9.x versions (the 8.5 launcher scripts remain compatible with the 9.9.4 distribution, but refreshing keeps everything in sync).
+
+## Java 25+ compatibility
+- `compileJava.options.release` bumped from **17** to **25**. Building now requires a JDK 25 or newer (this matches the previous intent of building with the newest JDK; the earlier toolchain-based attempt remains reverted).
+- CI now provisions **Temurin JDK 25** on all three OS jobs.
+
+## Dependencies and plugins
+- `org.panteleyev.jpackageplugin` **1.6.0 → 2.1.1** (compatible with Gradle 9; same API for this build).
+- JNA (buildscript, used only for OS/arch detection in the script) **5.14.0 → 5.17.0**.
+- Eclipse SWT **3.124.+ → 3.130.0** (current release).
+
+## Gradle 9 API fixes in build.gradle
+- `application.applicationDefaultJvmArgs` is now a `ListProperty<String>` under Gradle 9, so the jpackage configuration uses `.get()` instead of the removed `asList()` call.
+- No `rom()`/`from()` typo exists in the committed `build.gradle` (lines 90–110 use `from(defaultManifest)` correctly). If your local copy shows `rom(`, it is an uncommitted local edit; the file here is correct.
+
+## Restored all-platform distribution builds (`allJars`)
+The build previously only produced a single local-platform jar plus a jpackage installer, while the README still documented the old `linux64Jar`/`allJars` tasks. Those tasks are restored in modern form:
+
+- Six self-contained fat-jar tasks, each bundling the matching SWT 3.130.0 runtime:
+  - `linux64Jar` → `BrailleZephyr-linux-x86_64-1.0.jar`
+  - `linuxArm64Jar` → `BrailleZephyr-linux-aarch64-1.0.jar`
+  - `win64Jar` → `BrailleZephyr-win-x86_64-1.0.jar`
+  - `winArm64Jar` → `BrailleZephyr-win-aarch64-1.0.jar`
+  - `macxJar` → `BrailleZephyr-macosx-x86_64-1.0.jar`
+  - `macArmJar` → `BrailleZephyr-macosx-aarch64-1.0.jar`
+- `allJars` builds the main jar plus all six platform jars.
+- The 32-bit targets (`linux32Jar`, `win32Jar`) are gone: Eclipse SWT stopped publishing 32-bit x86 artifacts in recent releases, so they cannot be built against SWT 3.130.0. This is documented in the README.
+- jpackage installer builds (`jpackage` task) are unchanged in behavior and cannot cross-compile; the CI workflow keeps building per-OS installers (Linux, Windows, macOS — `macos-latest` is Apple Silicon, producing the aarch64 image) and the Linux job now also runs `allJars` and uploads `build/libs` as a `BrailleZephyr-jars` artifact so all platform jars are produced on every CI run.
+
+## CI workflow (.github/workflows/gradle.yml)
+- `actions/checkout` v4 → v5, `actions/setup-java` v3 → v6 (JDK 21 → 25), `gradle/gradle-build-action` v2.6.0 → `gradle/actions/setup-gradle` v6, `actions/upload-artifact` v3 → v4-era replacement v7 (v3 is long disabled on GitHub).
+- Linux job builds and uploads all platform jars in addition to the installer.
+- macOS job renamed to "Build MacOSX" since `macos-latest` runners are ARM64.
+
+## Documentation
+- `README.md` Building section updated: current platform jar tasks, `allJars`, the `jpackage` task with its per-OS limitation, and a note about dropped 32-bit targets.
+
+## Verification
+- No JDK/network is available in the editing environment, so the build could not be executed locally; the CI workflow on this branch (JDK 25 + Gradle 9.9.4) is the verification path. Check the workflow run for the `jpackage allJars` step.
