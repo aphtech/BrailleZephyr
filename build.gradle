@@ -120,12 +120,12 @@ tasks.jar {
     archiveBaseName = "BrailleZephyr"
 }
 
-[[task: "linux64Jar", classifier: "linux-x86_64", config: configurations.swtLinuxX86_64],
- [task: "linuxArm64Jar", classifier: "linux-aarch64", config: configurations.swtLinuxAarch64],
- [task: "win64Jar", classifier: "win-x86_64", config: configurations.swtWinX86_64],
- [task: "winArm64Jar", classifier: "win-aarch64", config: configurations.swtWinAarch64],
- [task: "macxJar", classifier: "macosx-x86_64", config: configurations.swtMacX86_64],
- [task: "macArmJar", classifier: "macosx-aarch64", config: configurations.swtMacAarch64]].each { platform ->
+[[task: "linux64Jar", classifier: "linux-x86_64", config: configurations.swtLinuxX86_64, swtOs: "linux", swtArch: "x86_64"],
+ [task: "linuxArm64Jar", classifier: "linux-aarch64", config: configurations.swtLinuxAarch64, swtOs: "linux", swtArch: "aarch64"],
+ [task: "win64Jar", classifier: "win-x86_64", config: configurations.swtWinX86_64, swtOs: "win32", swtArch: "x86_64"],
+ [task: "winArm64Jar", classifier: "win-aarch64", config: configurations.swtWinAarch64, swtOs: "win32", swtArch: "aarch64"],
+ [task: "macxJar", classifier: "macosx-x86_64", config: configurations.swtMacX86_64, swtOs: "macosx", swtArch: "x86_64"],
+ [task: "macArmJar", classifier: "macosx-aarch64", config: configurations.swtMacAarch64, swtOs: "macosx", swtArch: "aarch64"]].each { platform ->
     tasks.register(platform.task, Jar) {
         group = "build"
         description = "Builds a self-contained jar for ${platform.classifier}."
@@ -133,6 +133,7 @@ tasks.jar {
         archiveClassifier = platform.classifier
         manifest = project.java.manifest {
             from(defaultManifest)
+            attributes("SWT-OS": platform.swtOs, "SWT-Arch": platform.swtArch)
         }
         from(sourceSets.main.output)
         dependsOn(platform.config)

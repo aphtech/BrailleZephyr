@@ -32,6 +32,12 @@ documented cross-platform jar builds:
 - The 32-bit targets (`linux32Jar`, `win32Jar`) are intentionally not
   restored: Eclipse SWT no longer publishes 32-bit x86 artifacts, so they
   cannot be built against SWT 3.130.0.
+- The platform jars handle two SWT fat-jar pitfalls: signed SWT jars are
+  stripped of `META-INF/*.SF|*.DSA|*.RSA` (avoids
+  `SecurityException: Invalid signature file digest` at startup), and each
+  jar's manifest gets `SWT-OS`/`SWT-Arch` attributes matching the bundled
+  runtime (avoids SWT's "Libraries for platform gtk cannot be loaded because
+  of incompatible environment" from `Library.isLoadable()`).
 - **CI**: `actions/checkout` v5, `actions/setup-java` v6 (JDK 25),
   `gradle/actions/setup-gradle` v6, `actions/upload-artifact` v7. The Linux
   job runs `jpackage allJars` and uploads `build/libs` as a
