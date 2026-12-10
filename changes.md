@@ -29,6 +29,7 @@ The build previously only produced a single local-platform jar plus a jpackage i
   - `macxJar` → `BrailleZephyr-macosx-x86_64-1.0.jar`
   - `macArmJar` → `BrailleZephyr-macosx-aarch64-1.0.jar`
 - `allJars` builds the main jar plus all six platform jars.
+- Platform jar tasks strip JAR signature files (`META-INF/*.SF`, `*.DSA`, `*.RSA`, `*.EC`) from the bundled SWT runtime; the Eclipse SWT jars are signed and merging them into a fat jar otherwise fails at startup with `SecurityException: Invalid signature file digest for Manifest main attributes`.
 - The 32-bit targets (`linux32Jar`, `win32Jar`) are gone: Eclipse SWT stopped publishing 32-bit x86 artifacts in recent releases, so they cannot be built against SWT 3.130.0. This is documented in the README.
 - jpackage installer builds (`jpackage` task) are unchanged in behavior and cannot cross-compile; the CI workflow keeps building per-OS installers (Linux, Windows, macOS — `macos-latest` is Apple Silicon, producing the aarch64 image) and the Linux job now also runs `allJars` and uploads `build/libs` as a `BrailleZephyr-jars` artifact so all platform jars are produced on every CI run.
 

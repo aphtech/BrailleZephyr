@@ -136,7 +136,9 @@ tasks.jar {
         }
         from(sourceSets.main.output)
         dependsOn(platform.config)
-        from({ platform.config.collect { zipTree(it) } })
+        from({ platform.config.collect { zipTree(it) } }) {
+            exclude("META-INF/*.SF", "META-INF/*.DSA", "META-INF/*.RSA", "META-INF/*.EC")
+        }
         duplicatesStrategy = DuplicatesStrategy.EXCLUDE
     }
 }
