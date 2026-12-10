@@ -1,6 +1,11 @@
 # BrailleZephyr
 
 
+## Documentation
+For instructions on installing and using BrailleZephyr, see the
+[User Guide](docs/USER_GUIDE.md).
+
+
 ## Licence
 BrailleZephyr is licenced under the Apache 2.0 licence.  A copy of the licence is included with the software.  For details see the file LICENCE-2.0.txt.
 
@@ -33,13 +38,13 @@ To build a native installer for the platform you are running on using jpackage:
 ```
 ./gradlew jpackage
 ```
-The resulting installer or application image is written to build/dist.  jpackage cannot cross-compile, so this only produces a distribution for the current operating system and architecture.  The CI workflow builds the Linux, Windows, and macOS installers and all platform jars automatically.
+The resulting installer or application image is written to build/dist.  jpackage cannot cross-compile, so this only produces a distribution for the current operating system and architecture.  The CI workflow builds the Linux, Windows, and macOS installers, the Linux AppImage, and all platform jars automatically.
 
 On Linux you can also build an AppImage (requires appimagetool to be installed):
 ```
 ./gradlew appImage
 ```
-The result is written to build/dist/BrailleZephyr-x86_64.AppImage.  This task is only performed on Linux.
+The result is written to build/dist/BrailleZephyr-x86_64.AppImage.  This task is only performed on Linux.  See the [User Guide](docs/USER_GUIDE.md) for where to find pre-built distributions and how to run them.
 
 Other tasks include:
 

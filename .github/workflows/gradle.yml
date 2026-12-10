@@ -35,7 +35,13 @@ jobs:
     - name: Build with Gradle
       run: ./gradlew jpackage allJars
     - name: Install appimagetool
-      run: sudo apt-get update && sudo apt-get install -y appimagetool
+      run: |
+        cd "$(mktemp -d)"
+        curl -sL -o appimagetool.AppImage https://github.com/AppImage/AppImageKit/releases/download/continuous/appimagetool-x86_64.AppImage
+        chmod +x appimagetool.AppImage
+        ./appimagetool.AppImage --appimage-extract > /dev/null
+        sudo mv squashfs-root /opt/appimagetool
+        sudo ln -s /opt/appimagetool/AppRun /usr/local/bin/appimagetool
     - name: Build AppImage
       run: ./gradlew appImage
     - name: Upload binary artifacts
