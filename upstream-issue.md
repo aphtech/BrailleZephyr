@@ -44,6 +44,11 @@ documented cross-platform jar builds:
   `BrailleZephyr-jars` artifact so all platform jars are produced on every
   run; the Windows and macOS jobs keep building the native installers
   (jpackage cannot cross-compile).
+- **Linux AppImage**: a new `appImage` task wraps a jpackage application
+  image (`appImageJpackage`) with `AppRun`, a desktop entry, and an icon,
+  then runs `appimagetool` to emit `build/dist/BrailleZephyr-x86_64.AppImage`.
+  The Linux CI job installs `appimagetool` and uploads the result as an
+  artifact. (jpackage itself cannot produce the AppImage format.)
 - **README** Building section updated to document both the jar builds and the
   `jpackage` installer builds, including the per-OS limitation.
 

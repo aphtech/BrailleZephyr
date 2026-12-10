@@ -24,6 +24,7 @@ buildscript {
 
 import com.sun.jna.Platform as JnaPlatform
 import org.panteleyev.jpackage.ImageType
+import org.panteleyev.jpackage.JPackageTask
 
 plugins {
     id "java"
@@ -189,6 +190,65 @@ tasks.jpackage {
 }
 run {
     systemProperties["braillezephyr.version"] = version
+}
+
+tasks.register("appImageJpackage", JPackageTask) {
+    group = "build"
+    description = "Builds a jpackage application image for AppImage packaging."
+    dependsOn("build", "copyDependencies", "copyJar")
+    verbose = true
+    input = "${layout.buildDirectory.get()}/jpackage-app"
+    destination = "${layout.buildDirectory.get()}/appimage"
+    type = ImageType.APP_IMAGE
+    appName = "BrailleZephyr"
+    appVersion = version
+    vendor = "American Printing House for the Blind"
+    mainJar = tasks.jar.archiveFileName.get()
+    mainClass = application.mainClass.get()
+    javaOptions = application.applicationDefaultJvmArgs.asList()
+    addModules = ["java.desktop"]
+}
+
+tasks.register("appImage", Exec) {
+    group = "build"
+    description = "Builds a Linux AppImage with appimagetool."
+    dependsOn("appImageJpackage")
+    onlyIf { JnaPlatform.getOSType() == JnaPlatform.LINUX }
+
+    def appDir = layout.buildDirectory.dir("appimage/BrailleZephyr")
+    def appImageFile = layout.buildDirectory.file("dist/BrailleZephyr-x86_64.AppImage")
+    inputs.dir(appDir)
+    outputs.file(appImageFile)
+
+    doFirst {
+        def dir = appDir.get().asFile
+
+        def appRun = new File(dir, "AppRun")
+        appRun.text = '''#!/bin/sh
+HERE="$(dirname "$(readlink -f "$0")")"
+exec "${HERE}/bin/BrailleZephyr" "$@"
+'''
+        appRun.setExecutable(true)
+
+        def desktop = new File(dir, "braillezephyr.desktop")
+        desktop.text = '''[Desktop Entry]
+Type=Application
+Name=BrailleZephyr
+Exec=BrailleZephyr
+Icon=braillezephyr
+Terminal=false
+Categories=Utility;Accessibility;
+'''
+
+        copy {
+            from("src/main/resources/icons/BrailleZephyr-icon-256x256.png")
+            into(dir)
+            rename { "braillezephyr.png" }
+        }
+    }
+
+    environment("ARCH", "x86_64")
+    commandLine("appimagetool", "--no-appstream", appDir.get().asFile.absolutePath, appImageFile.get().asFile.absolutePath)
 }
 
 tasks.wrapper {

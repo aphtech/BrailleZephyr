@@ -43,5 +43,10 @@ The build previously only produced a single local-platform jar plus a jpackage i
 ## Documentation
 - `README.md` Building section updated: current platform jar tasks, `allJars`, the `jpackage` task with its per-OS limitation, and a note about dropped 32-bit targets.
 
+## Linux AppImage
+- New `appImageJpackage` task: a second `JPackageTask` producing an unpacked jpackage application image (`build/appimage/BrailleZephyr`), separate from the `jpackage` installer task.
+- New `appImage` task (Linux only): stages `AppRun`, `braillezephyr.desktop`, and the 256x256 icon into the application image, then runs `appimagetool` to emit `build/dist/BrailleZephyr-x86_64.AppImage`. Requires `appimagetool` to be installed (Debian/Ubuntu: `apt install appimagetool`; Fedora: `dnf install appimagetool`; RHEL: from EPEL or the AppImageKit release download).
+- The Linux CI job installs `appimagetool`, runs `appImage`, and uploads `build/dist/*.AppImage` as a `BrailleZephyr-appimage` artifact.
+
 ## Verification
 - First CI run failed because `gradle/actions/setup-gradle@v6` no longer supports the `arguments` parameter; the workflow was fixed to call `./gradlew` directly. Subsequent runs on this branch exercise the full build (JDK 25 + Gradle 9.9.4).

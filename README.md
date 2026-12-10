@@ -35,6 +35,12 @@ To build a native installer for the platform you are running on using jpackage:
 ```
 The resulting installer or application image is written to build/dist.  jpackage cannot cross-compile, so this only produces a distribution for the current operating system and architecture.  The CI workflow builds the Linux, Windows, and macOS installers and all platform jars automatically.
 
+On Linux you can also build an AppImage (requires appimagetool to be installed):
+```
+./gradlew appImage
+```
+The result is written to build/dist/BrailleZephyr-x86_64.AppImage.  This task is only performed on Linux.
+
 Other tasks include:
 
 To build BrailleZephyr:

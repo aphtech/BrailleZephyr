@@ -34,6 +34,10 @@ jobs:
       uses: gradle/actions/setup-gradle@v6
     - name: Build with Gradle
       run: ./gradlew jpackage allJars
+    - name: Install appimagetool
+      run: sudo apt-get update && sudo apt-get install -y appimagetool
+    - name: Build AppImage
+      run: ./gradlew appImage
     - name: Upload binary artifacts
       uses: actions/upload-artifact@v7
       with:
@@ -44,6 +48,11 @@ jobs:
       with:
         name: BrailleZephyr-jars
         path: build/libs/*
+    - name: Upload AppImage
+      uses: actions/upload-artifact@v7
+      with:
+        name: BrailleZephyr-appimage
+        path: build/dist/*.AppImage
 
   buildWinX64:
 
