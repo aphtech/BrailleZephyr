@@ -43,6 +43,9 @@ The build previously only produced a single local-platform jar plus a jpackage i
 ## Documentation
 - `README.md` Building section updated: current platform jar tasks, `allJars`, the `jpackage` task with its per-OS limitation, and a note about dropped 32-bit targets.
 
+## Windows installer note
+- jpackage on Windows uses the WiX Toolset found on the machine.  With WiX 7 (and v6), `wix.exe` refuses to run until its OSMF EULA is accepted (`error WIX7015`); accept it with `wix.exe eula accept wix7`, or install WiX 3.14 instead.  CI is unaffected because GitHub's Windows runners ship WiX 3.x. Documented in docs/USER_GUIDE.md.
+
 ## Linux AppImage
 - New `appImageJpackage` task: a second `JPackageTask` producing an unpacked jpackage application image (`build/appimage/BrailleZephyr`), separate from the `jpackage` installer task.
 - New `appImage` task (Linux only): stages `AppRun`, `braillezephyr.desktop`, and the 256x256 icon into the application image, then runs `appimagetool` to emit `build/dist/BrailleZephyr-x86_64.AppImage`. Requires `appimagetool` to be installed (Debian/Ubuntu: `apt install appimagetool`; Fedora: `dnf install appimagetool`; RHEL: from EPEL or the AppImageKit release download). A clear error with install instructions is raised when it is missing, and `-Dappimagetool=/path/to/AppRun` overrides the executable location.

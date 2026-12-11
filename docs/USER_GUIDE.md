@@ -27,6 +27,22 @@ java -jar build/libs/BrailleZephyr-1.0-linux-x86_64.jar
 Running from a jar requires a Java 25 (or newer) runtime on your machine;
 the installers and AppImage bundle their own runtime and do not.
 
+### Building the Windows installer locally
+
+`./gradlew jpackage` on Windows requires the WiX Toolset.  With **WiX 7**
+(and v6), wix.exe refuses to run until its Open Source Maintenance Fee
+(OSMF) EULA is accepted, which otherwise fails jpackage with
+`error WIX7015`.  Accept it once per user (free for individuals and
+organizations under US$10,000 annual revenue):
+
+```powershell
+wix.exe eula accept wix7
+.\gradlew.bat jpackage
+```
+
+Alternatively install [WiX 3.14](https://github.com/wixtoolset/wix3/releases),
+which has no EULA gate.
+
 ### Building the AppImage locally
 
 The `appImage` Gradle task requires `appimagetool` (from the AppImageKit
