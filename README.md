@@ -40,11 +40,11 @@ To build a native installer for the platform you are running on using jpackage:
 ```
 The resulting installer or application image is written to build/dist.  jpackage cannot cross-compile, so this only produces a distribution for the current operating system and architecture.  The CI workflow builds the Linux, Windows, and macOS installers, the Linux AppImage, and all platform jars automatically.
 
-On Linux you can also build an AppImage (requires appimagetool to be installed):
+On Linux you can also build an AppImage (requires appimagetool to be installed, see the [User Guide](docs/USER_GUIDE.md)):
 ```
 ./gradlew appImage
 ```
-The result is written to build/dist/BrailleZephyr-x86_64.AppImage.  This task is only performed on Linux.  See the [User Guide](docs/USER_GUIDE.md) for where to find pre-built distributions and how to run them.
+The result is written to build/dist/BrailleZephyr-x86_64.AppImage.  This task is only performed on Linux.  If appimagetool is installed somewhere else, pass its location with -Dappimagetool=/path/to/AppRun.  See the [User Guide](docs/USER_GUIDE.md) for where to find pre-built distributions and how to run them.
 
 Other tasks include:
 

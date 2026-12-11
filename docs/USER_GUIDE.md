@@ -27,6 +27,27 @@ java -jar build/libs/BrailleZephyr-1.0-linux-x86_64.jar
 Running from a jar requires a Java 25 (or newer) runtime on your machine;
 the installers and AppImage bundle their own runtime and do not.
 
+### Building the AppImage locally
+
+The `appImage` Gradle task requires `appimagetool` (from the AppImageKit
+project) to be installed:
+
+- Debian/Ubuntu: `sudo apt install appimagetool`
+- Fedora: `sudo dnf install appimagetool`
+- RHEL: from EPEL, or install it directly from the AppImageKit release
+  (this also works without libfuse):
+
+  ```sh
+  curl -LO https://github.com/AppImage/AppImageKit/releases/download/continuous/appimagetool-x86_64.AppImage
+  chmod +x appimagetool-x86_64.AppImage
+  ./appimagetool-x86_64.AppImage --appimage-extract
+  sudo mv squashfs-root /opt/appimagetool
+  sudo ln -s /opt/appimagetool/AppRun /usr/local/bin/appimagetool
+  ```
+
+Then run `./gradlew appImage`.  If appimagetool is installed somewhere
+else, pass its location with `-Dappimagetool=/path/to/AppRun`.
+
 ## Files
 
 - **Braille Ready Format (`.brf`)** — plain braille text, opens and saves

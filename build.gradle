@@ -217,10 +217,17 @@ tasks.register("appImage", Exec) {
 
     def appDir = layout.buildDirectory.dir("appimage/BrailleZephyr")
     def appImageFile = layout.buildDirectory.file("dist/BrailleZephyr-x86_64.AppImage")
+    def appimagetoolCmd = providers.systemProperty("appimagetool").orElse("appimagetool")
     inputs.dir(appDir)
     outputs.file(appImageFile)
 
     doFirst {
+        def probe = new ProcessBuilder("which", appimagetoolCmd.get())
+        probe.redirectErrorStream(true)
+        if (probe.start().waitFor() != 0) {
+            throw new GradleException("appimagetool not found. Install it (Debian/Ubuntu: apt install appimagetool; Fedora: dnf install appimagetool; RHEL: from EPEL, or see docs/USER_GUIDE.md), or pass -Dappimagetool=/path/to/AppRun")
+        }
+
         def dir = appDir.get().asFile
 
         def appRun = new File(dir, "AppRun")
@@ -248,7 +255,7 @@ Categories=Utility;Accessibility;
     }
 
     environment("ARCH", "x86_64")
-    commandLine("appimagetool", "--no-appstream", appDir.get().asFile.absolutePath, appImageFile.get().asFile.absolutePath)
+    commandLine(appimagetoolCmd.get(), "--no-appstream", appDir.get().asFile.absolutePath, appImageFile.get().asFile.absolutePath)
 }
 
 tasks.wrapper {

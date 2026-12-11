@@ -45,7 +45,7 @@ The build previously only produced a single local-platform jar plus a jpackage i
 
 ## Linux AppImage
 - New `appImageJpackage` task: a second `JPackageTask` producing an unpacked jpackage application image (`build/appimage/BrailleZephyr`), separate from the `jpackage` installer task.
-- New `appImage` task (Linux only): stages `AppRun`, `braillezephyr.desktop`, and the 256x256 icon into the application image, then runs `appimagetool` to emit `build/dist/BrailleZephyr-x86_64.AppImage`. Requires `appimagetool` to be installed (Debian/Ubuntu: `apt install appimagetool`; Fedora: `dnf install appimagetool`; RHEL: from EPEL or the AppImageKit release download).
+- New `appImage` task (Linux only): stages `AppRun`, `braillezephyr.desktop`, and the 256x256 icon into the application image, then runs `appimagetool` to emit `build/dist/BrailleZephyr-x86_64.AppImage`. Requires `appimagetool` to be installed (Debian/Ubuntu: `apt install appimagetool`; Fedora: `dnf install appimagetool`; RHEL: from EPEL or the AppImageKit release download). A clear error with install instructions is raised when it is missing, and `-Dappimagetool=/path/to/AppRun` overrides the executable location.
 - The Linux CI job installs `appimagetool`, runs `appImage`, and uploads `build/dist/*.AppImage` as a `BrailleZephyr-appimage` artifact.
 
 ## Verification
