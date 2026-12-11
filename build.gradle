@@ -25,6 +25,8 @@ buildscript {
 import com.sun.jna.Platform as JnaPlatform
 import org.panteleyev.jpackage.ImageType
 import org.panteleyev.jpackage.JPackageTask
+import java.nio.file.Files
+import java.nio.file.attribute.PosixFilePermissions
 
 plugins {
     id "java"
@@ -235,7 +237,7 @@ tasks.register("appImage", Exec) {
 HERE="$(dirname "$(readlink -f "$0")")"
 exec "${HERE}/bin/BrailleZephyr" "$@"
 '''
-        appRun.setExecutable(true)
+        Files.setPosixFilePermissions(appRun.toPath(), PosixFilePermissions.fromString("rwxr-xr-x"))
 
         def desktop = new File(dir, "braillezephyr.desktop")
         desktop.text = '''[Desktop Entry]
